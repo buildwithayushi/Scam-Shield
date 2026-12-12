@@ -57,9 +57,11 @@ The entire frontend is a single self-contained HTML file.
 
 ```
 Scam Shield/
-├── scam-shield.html   # Markup, styles, and the app logic (fetch + render)
-└── README.md          # This file
+├── index.html   # Markup, styles, and the app logic (fetch + render)
+└── README.md    # This file
 ```
+
+`index.html` is the entry point, so the app is served at the site root (`/`).
 
 ## Setup and installation
 
@@ -76,7 +78,7 @@ There is nothing to install for the frontend. It is plain HTML, CSS, and JavaScr
 
 ## Webhook configuration
 
-The webhook URL is defined as a constant near the top of the `<script>` block in `scam-shield.html`:
+The webhook URL is defined as a constant near the top of the `<script>` block in `index.html`:
 
 ```js
 var WEBHOOK = "https://<your-n8n-host>/webhook/<your-path>";
@@ -101,9 +103,19 @@ Serve the folder with any static server and open the page in your browser. For e
 python -m http.server 5500
 ```
 
-Then open: http://localhost:5500/scam-shield.html
+Then open: http://localhost:5500/
 
-You can also open `scam-shield.html` directly in a browser, but serving it over `http://localhost` is recommended so webhook calls behave consistently.
+You can also open `index.html` directly in a browser, but serving it over `http://localhost` is recommended so webhook calls behave consistently.
+
+## Deployment
+
+This is a static site, so it can be deployed to any static host (Vercel, Netlify, GitHub Pages). Because the entry file is named `index.html`, Vercel serves it automatically at the root URL with no extra configuration.
+
+Steps for Vercel:
+
+1. Import the GitHub repository in Vercel.
+2. Keep the framework preset as `Other` (or "No framework") — there is no build step.
+3. Deploy. The app is available at the project's root URL (`https://<your-project>.vercel.app/`).
 
 ## Future improvements
 
