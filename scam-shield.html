@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scam Shield</title>
+<meta name="claude:search" content="Scam Shield is a scam message checker. Paste a suspicious SMS, WhatsApp message or call transcript and get a risk score, the red flags explained in plain language, what to do next, and a Family Guardian alert to send to a trusted person. Similar to a fraud detector or phishing checker.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#14182b;--mute:#5b6178;--line:#e2e5ef;--brand:#4f46e5;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1020;--card:#171a2e;--ink:#eef0fb;--mute:#9aa1bf;--line:#2a2e4a;--brand:#8b85ff;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171}}
+:root[data-theme="dark"]{--bg:#0e1020;--card:#171a2e;--ink:#eef0fb;--mute:#9aa1bf;--line:#2a2e4a;--brand:#8b85ff;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:28px;margin:0}h1 span{color:var(--brand)}
+.sub{color:var(--mute);margin:4px 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+textarea{width:100%;min-height:130px;border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;background:var(--bg);color:var(--ink);resize:vertical}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px}
+button.p{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.mute{color:var(--mute);font-size:14px}
+.gauge{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.gauge i{display:block;height:100%;width:0;transition:width .6s}
+.verdict{font-size:22px;font-weight:700;margin:8px 0 2px}
+.flag{border-left:4px solid var(--warn);padding:6px 12px;margin:8px 0;background:var(--bg);border-radius:0 8px 8px 0}
+.flag b{display:block}
+mark{background:rgba(220,38,38,.2);color:inherit;border-radius:3px;padding:0 2px}
+ul{margin:6px 0 0 18px;padding:0}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font:14px/1.5 inherit;margin:8px 0}
+.hide{display:none}
+details summary{cursor:pointer;font-weight:600}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+button:disabled{opacity:.65;cursor:default}
+</style>
+</head>
+<body>
+<main>
+<h1>🛡️ Scam <span>Shield</span></h1>
+<p class="sub">Paste a suspicious message or call transcript. Get a plain-language verdict and what to do next.</p>
+
+<div class="card">
+<textarea id="in" placeholder="Paste an SMS, WhatsApp message, email or call transcript here..."></textarea>
+<div class="row">
+<button class="p" id="go">Check message</button>
+<button id="clr">Clear</button>
+<span class="mute">Try an example:</span>
+<button data-s="0">Bank KYC</button><button data-s="1">Job offer</button><button data-s="2">Delivery</button><button data-s="3">Normal text</button>
+</div>
+<p id="status" class="mute hide" style="margin:10px 0 0"></p>
+<p class="mute" style="margin:10px 0 0">Prototype note: analysis runs in your browser with a rule engine. The LLM layer plugs in at <code>analyze()</code>.</p>
+</div>
+
+<div id="out" class="hide">
+<div class="card">
+<div class="mute">Risk score</div>
+<div class="verdict" id="vt"></div>
+<div class="gauge"><i id="gb"></i></div>
+<p id="vs" class="mute"></p>
+</div>
+<div class="card"><b>Why it looks this way</b><div id="fl"></div><p class="mute">Highlighted text:</p><pre id="hl"></pre></div>
+<div class="card"><b>What to do now</b><ul id="act"></ul></div>
+<div class="card" id="gcard">
+<b>👨‍👩‍👧 Family Guardian</b>
+<p class="mute" style="margin:4px 0">One tap to warn a trusted person. Personal details are hidden first.</p>
+<pre id="alert"></pre>
+<button id="cp">Copy alert</button> <span id="cpm" class="mute"></span>
+</div>
+</div>
+
+<div class="card">
+<details open><summary>Responsible AI and limits</summary>
+<ul>
+<li><b>Privacy:</b> phone numbers, emails, UPI IDs and long digit strings are masked before any alert or future AI call.</li>
+<li><b>Honesty:</b> a low score never means "safe". Verify through the official app or number.</li>
+<li><b>Never asked:</b> Scam Shield never requests OTPs, PINs or passwords.</li>
+<li><b>Known limits:</b> new scam styles, other languages and image-only scams may be missed (planned next).</li>
+</ul></details>
+</div>
+</main>
+<script>
+var SAMPLES=[
+"Dear customer, your SBI KYC has expired. Your account will be blocked within 2 hours. Click http://sbi-kyc-update.xyz and share the OTP received to avoid suspension.",
+"Work from home! Earn Rs 5000 per day by liking videos. Join our Telegram group. Pay a small registration fee of 500 via UPI to start. Do not tell anyone.",
+"FedEx: Your parcel is held at customs. Pay a Rs 49 redelivery fee now at bit.ly/3xYzAb or it will be returned. Call 9876543210 immediately.",
+"Hey, running 10 minutes late. Can you grab the tickets? See you at the cinema entrance."];
+var $=function(i){return document.getElementById(i)};
+function esc(s){return s.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function redact(s){return s.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,"[email]").replace(/\b[\w.-]+@[a-z]{2,}\b/gi,"[upi-id]").replace(/\+?\d[\d -]{8,}\d/g,"[number]")}
+var WEBHOOK="https://ayuushi.app.n8n.cloud/webhook/spam-fraud-detector";
+function levelKey(rl){var s=String(rl||"").toLowerCase();if(/high|critical|severe/.test(s))return"high";if(/med|moderate|suspic|caution|warn/.test(s))return"mid";return"low"}
+function toList(v){if(Array.isArray(v))return v.filter(function(x){return x!=null&&x!==""}).map(String);if(typeof v==="string")return v.split(/\r?\n|;|•/).map(function(s){return s.trim()}).filter(Boolean);return v?[String(v)]:[]}
+function showStatus(msg,kind){var s=$("status");s.innerHTML=msg;s.classList.remove("hide");s.style.color=kind==="bad"?"var(--bad)":kind==="warn"?"var(--warn)":""}
+function hideStatus(){$("status").classList.add("hide")}
+function setLoading(on){var b=$("go");b.disabled=on;b.textContent=on?"Analysing…":"Check message"}
+function render(res,text){
+var lvl=levelKey(res.risk_level);
+var c={high:"var(--bad)",mid:"var(--warn)",low:"var(--ok)"}[lvl];
+var width={high:92,mid:55,low:15}[lvl];
+var cls=res.classification||{high:"Likely a scam",mid:"Suspicious",low:"No strong scam signals"}[lvl];
+$("vt").textContent=cls;$("vt").style.color=c;
+$("gb").style.background=c;$("gb").style.width=width+"%";
+$("vs").textContent="Risk level: "+(res.risk_level||"—");
+var signs=toList(res.warning_signs);
+var why="";
+if(res.reason)why+='<p style="margin:0 0 8px">'+esc(String(res.reason))+'</p>';
+why+=signs.length?signs.map(function(s){return '<div class="flag"><b>'+esc(s)+'</b></div>'}).join(""):'<p class="mute">No warning signs reported.</p>';
+$("fl").innerHTML=why;
+$("hl").innerHTML=esc(text);
+var acts=toList(res.recommended_action);
+$("act").innerHTML=(acts.length?acts:["Verify through the official app or number before acting."]).map(function(a){return"<li>"+esc(a)+"</li>"}).join("");
+$("gcard").classList.toggle("hide",lvl==="low");
+$("alert").textContent="Scam Shield alert: I received a message classified as \""+cls+"\" (risk level: "+(res.risk_level||"unknown")+").\nWarning signs: "+(signs.join("; ")||"none reported")+".\nMessage (details hidden): "+redact(text).slice(0,200)+"\nPlease call me before I do anything.";
+$("out").classList.remove("hide");$("out").scrollIntoView({behavior:"smooth"})}
+function send(text){
+setLoading(true);hideStatus();$("out").classList.add("hide");
+showStatus('<span class="spin"></span>Analysing your message…');
+fetch(WEBHOOK,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text})})
+.then(function(r){if(!r.ok)throw new Error("server error ("+r.status+")");return r.json()})
+.then(function(res){setLoading(false);hideStatus();render(res,text)})
+.catch(function(err){setLoading(false);showStatus("⚠️ Could not analyse your message: "+esc(err.message||"network error")+". Please try again.","bad")})}
+$("go").onclick=function(){var t=$("in").value.trim();if(!t){$("in").focus();showStatus("Please paste a message to analyse.","warn");return}send(t)};
+$("clr").onclick=function(){$("in").value="";$("out").classList.add("hide")};
+Array.prototype.forEach.call(document.querySelectorAll("[data-s]"),function(b){b.onclick=function(){$("in").value=SAMPLES[+b.dataset.s];$("go").click()}});
+$("cp").onclick=function(){var t=$("alert").textContent;try{navigator.clipboard.writeText(t).then(function(){$("cpm").textContent="Copied"},function(){$("cpm").textContent="Select and copy manually"})}catch(e){$("cpm").textContent="Select and copy manually"}};
+</script>
+</body>
+</html>
